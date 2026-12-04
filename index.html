@@ -580,19 +580,6 @@
      tampilkanSemua();
    }
  }
-          .catch(function() {
-            clearTimeout(timeoutId);
-            statusBox.style.display = "none";
-            MENU_ITEMS = MENU_CADANGAN;
-            tampilkanSemua();
-          });
-      } else {
-        statusBox.style.display = "none";
-        MENU_ITEMS = MENU_CADANGAN;
-        tampilkanSemua();
-      }
-    }
-
     function renderCategories() {
       var cats = ["Semua"];
       MENU_ITEMS.forEach(function(item) { if (cats.indexOf(item.category) === -1) cats.push(item.category); });
