@@ -166,3 +166,121 @@
             tampilkanSemua();
           });
       } else {
+        statusBox.style.display = "none";
+        MENU_ITEMS = MENU_CADANGAN;
+        tampilkanSemua();
+      }
+    }
+
+    function renderCategories() {
+      var cats = ["Semua"];
+      MENU_ITEMS.forEach(function(item) { if (cats.indexOf(item.category) === -1) cats.push(item.category); });
+      document.getElementById("categoryBar").innerHTML = cats.map(function(cat) {
+        return '<button class="cat-btn ' + (cat === currentCategory ? "active" : "") + '" onclick="filterCategory(\'' + cat + '\')">' + cat + '</button>';
+      }).join("");
+    }
+
+    function filterCategory(cat) { currentCategory = cat; tampilkanSemua(); }
+    function changeItemLevel(id, level) { selectedLevels[id] = level; renderMenu(); }
+
+    function renderMenu() {
+      var grid = document.getElementById("menuGrid");
+      var filtered = (currentCategory === "Semua") ? MENU_ITEMS : MENU_ITEMS.filter(function(item) { return item.category === currentCategory; });
+      grid.innerHTML = filtered.map(function(item) {
+        var isAvailable = String(item.status || "Tersedia").toLowerCase() !== "habis";
+        var currentLevel = selectedLevels[item.id] || "Level 1";
+        var cartKey = item.hasLevel ? (item.id + "|" + currentLevel) : (item.id + "|Normal");
+        var qty = cart[cartKey] || 0;
+        var levelHtml = "";
+        if (isAvailable && item.hasLevel) {
+          var levels = ["Level 0 (Tidak Pedas)", "Level 1", "Level 2", "Level 3", "Level 4", "Level 5"];
+          levelHtml = '<select class="level-select" onchange="changeItemLevel(\'' + item.id + '\', this.value)">' +
+            levels.map(function(lvl) { return '<option value="' + lvl + '" ' + (lvl === currentLevel ? "selected" : "") + '>' + lvl + '</option>'; }).join("") +
+          '</select>';
+        }
+        var actionHtml = '<span class="badge-habis">Habis</span>';
+        if (isAvailable) {
+          actionHtml = '<div class="qty-control">';
+          if (qty > 0) actionHtml += '<button class="btn-qty minus" onclick="updateQty(\'' + cartKey + '\', -1)">-</button><span class="qty-val">' + qty + '</span>';
+          actionHtml += '<button class="btn-qty" onclick="updateQty(\'' + cartKey + '\', 1)">+</button></div>';
+        }
+        return '<div class="menu-card ' + (!isAvailable ? 'sold-out' : '') + '"><img src="' + item.image + '" class="menu-img" onerror="this.src=\'https://placeholder.com\'"><div class="menu-info"><div class="menu-title">' + item.name + '</div><div class="menu-desc">' + item.desc + '</div>' + levelHtml + '<div class="menu-bottom"><span class="menu-price">' + formatRupiah(item.price) + '</span>' + actionHtml + '</div></div></div>';
+      }).join("");
+    }
+
+    function updateQty(cartKey, change) {
+      var next = (cart[cartKey] || 0) + change;
+      if (next <= 0) delete cart[cartKey]; else cart[cartKey] = next;
+      renderMenu(); updateCheckoutBar();
+    }
+
+    function updateCheckoutBar() {
+      var totalItems = 0, totalPrice = 0;
+      for (var key in cart) {
+        var id = key.split("|")[0];
+        var item = MENU_ITEMS.find(function(m) { return String(m.id) === String(id); });
+        if (item) { totalItems += cart[key]; totalPrice += item.price * cart[key]; }
+      }
+      var bar = document.getElementById("checkoutBar");
+      if (totalItems > 0) {
+        bar.style.display = "flex";
+        document.getElementById("totalItemsText").innerText = totalItems + " Item";
+        document.getElementById("totalPriceText").innerText = formatRupiah(totalPrice);
+      } else { bar.style.display = "none"; }
+    }
+
+    function openModal() {
+      var html = "", total = 0;
+      for (var key in cart) {
+        var parts = key.split("|");
+        var item = MENU_ITEMS.find(function(m) { return String(m.id) === String(parts[0]); });
+        if (item) {
+          var subtotal = item.price * cart[key]; total += subtotal;
+          var levelLabel = (parts[1] !== "Normal") ? " (" + parts[1] + ")" : "";
+          html += '<div class="summary-item"><span>' + cart[key] + 'x ' + item.name + levelLabel + '</span><strong>' + formatRupiah(subtotal) + '</strong></div>';
+        }
+      }
+      html += '<div class="summary-item" style="border-bottom:none; padding-top:10px; font-size:1rem;"><strong>Total Bayar</strong><strong style="color:var(--primary);">' + formatRupiah(total) + '</strong></div>';
+      document.getElementById("summaryList").innerHTML = html;
+      document.getElementById("orderModal").style.display = "flex";
+    }
+
+    function closeModal() { document.getElementById("orderModal").style.display = "none"; }
+
+    function sendToWhatsApp() {
+      var name = document.getElementById("custName").value.trim();
+      var location = document.getElementById("custLocation").value.trim();
+      var payment = document.getElementById("paymentMethod").value;
+      var note = document.getElementById("custNote").value.trim();
+      if (!name || !location) { alert("Mohon isi Nama Pemesan dan Nomor Meja / Keterangan Bungkus."); return; }
+
+      var msg = "*PESANAN BARU - MIE SAKU*\n--------------------------------\nNama: *" + name + "*\nMeja/Ket: *" + location + "*\nPembayaran: *" + payment + "*\n";
+      if (note) msg += "Catatan: _" + note + "_\n";
+      msg += "--------------------------------\n\n";
+
+      var total = 0, itemsArr = [];
+      for (var key in cart) {
+        var parts = key.split("|");
+        var item = MENU_ITEMS.find(function(m) { return String(m.id) === String(parts[0]); });
+        if (item) {
+          var subtotal = item.price * cart[key]; total += subtotal;
+          var levelLabel = (parts[1] !== "Normal") ? " [" + parts[1] + "]" : "";
+          msg += "• " + cart[key] + "x " + item.name + levelLabel + " (" + formatRupiah(subtotal) + ")\n";
+          itemsArr.push(cart[key] + "x " + item.name + levelLabel);
+        }
+      }
+      msg += "\n*TOTAL TAGIHAN: " + formatRupiah(total) + "*";
+
+      if (URL_GOOGLE_SCRIPT && URL_GOOGLE_SCRIPT.indexOf("http") === 0) {
+        fetch(URL_GOOGLE_SCRIPT, {
+          method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: name, location: location, items: itemsArr.join(", "), total: total, payment: payment, note: note || "-" })
+        });
+      }
+      window.open("https://wa.me" + NOMOR_WA + "?text=" + encodeURIComponent(msg), "_blank");
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
