@@ -106,7 +106,8 @@
     var currentCategory = "Semua";
 
     function formatDriveImage(url) {
-      if (!url) return "https://placeholder.co";
+      var GAMBAR_DEFAULT = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='90' height='90'><rect width='90' height='90' fill='%236E1418'/><text x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' font-family='sans-serif' font-size='11' font-weight='bold'>MIE SAKU</text></svg>";
+      if (!url) return GAMBAR_DEFAULT;
       var strUrl = String(url).trim();
       if (strUrl.indexOf("://google.com") !== -1) {
         var match = strUrl.match(/\/d\/([a-zA-Z0-9_-]+)|id=([a-zA-Z0-9_-]+)/);
@@ -204,7 +205,7 @@
           if (qty > 0) actionHtml += '<button class="btn-qty minus" onclick="updateQty(\'' + cartKey + '\', -1)">-</button><span class="qty-val">' + qty + '</span>';
           actionHtml += '<button class="btn-qty" onclick="updateQty(\'' + cartKey + '\', 1)">+</button></div>';
         }
-        return '<div class="menu-card ' + (!isAvailable ? 'sold-out' : '') + '"><img src="' + item.image + '" class="menu-img" onerror="this.src=\'https://placeholder.co\'"><div class="menu-info"><div class="menu-title">' + item.name + '</div><div class="menu-desc">' + item.desc + '</div>' + levelHtml + '<div class="menu-bottom"><span class="menu-price">' + formatRupiah(item.price) + '</span>' + actionHtml + '</div></div></div>';
+        return '<div class="menu-card ' + (!isAvailable ? 'sold-out' : '') + '"><img src="' + item.image + '" class="menu-img">';
       }).join("");
     }
 
