@@ -277,7 +277,7 @@
           body: JSON.stringify({ name: name, location: location, items: itemsArr.join(", "), total: total, payment: payment, note: note || "-" })
         });
       }
-      window.open("https://wa.me" + NOMOR_WA + "?text=" + encodeURIComponent(msg), "_blank");
+      window.open("https://wa.me/" + NOMOR_WA + "?text=" + encodeURIComponent(msg), "_blank");
     }
 
     initApp();
