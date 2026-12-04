@@ -247,6 +247,6 @@
       var statusBox = document.getElementById("statusBox");
 
       if (URL_GOOGLE_SCRIPT && URL_GOOGLE_SCRIPT.indexOf("http") === 0) {
-        fetch(URL_GOOGLE_SCRIPT)
+        fetch(URL_GOOGLE_SCRIPT, { redirect: "follow" })
           .then(function(res) { return res.json(); })
           .then(function(data) {
