@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MIE SAKU - Menu Digital & Order WhatsApp</title>
+  <style>
+    :root {
+      --primary: #6E1418;
+      --primary-dark: #4A0B0E;
+      --accent: #D4A338;
+      --bg-body: #FAF6F3;
+      --bg-card: #FFFFFF;
+      --text-main: #231818;
+      --text-muted: #756464;
+      --border: #EADDDD;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    body { background-color: var(--bg-body); color: var(--text-main); padding-bottom: 95px; }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #FFFFFF;
+      padding: 20px 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 3px 10px rgba(74, 11, 14, 0.2);
+    }
+
+    header h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: 1px; margin-bottom: 4px; }
+    header p { font-size: 0.85rem; color: #F5E6E6; }
+
+    .category-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 16px;
+      background: var(--bg-body);
+      position: sticky;
+      top: 80px;
+      z-index: 9;
+      border-bottom: 1px solid var(--border);
+    }
+    .category-bar::-webkit-scrollbar { display: none; }
+
+    .cat-btn {
+      padding: 7px 15px;
+      border-radius: 20px;
+      border: 1.5px solid var(--primary);
+      background: #FFFFFF;
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-btn.active { background: var(--primary); color: #FFFFFF; }
+
+    .container { max-width: 600px; margin: 0 auto; padding: 12px 16px; }
+    .status-box { text-align: center; padding: 10px; font-size: 0.85rem; color: var(--text-muted); }
+
+    .menu-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+    .menu-card {
+      display: flex;
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 12px;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .menu-card.sold-out { opacity: 0.6; background: #F3ECEC; }
+
+    .menu-img {
+      width: 90px;
+      height: 90px;
+      border-radius: 10px;
+      object-fit: cover;
+      background-color: #EFE5E5;
+      flex-shrink: 0;
+    }
+
+    .menu-info { flex: 1; }
+    .menu-title { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+    .menu-desc { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; line-height: 1.35; }
+
+    .level-select {
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: #FDF9F9;
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      width: 100%;
+      max-width: 180px;
+    }
+
+    .menu-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+    .menu-price { font-weight: 800; color: var(--primary); font-size: 0.98rem; }
+
+    .badge-habis { background: #B81D24; color: white; font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; }
+
+    .qty-control { display: flex; align-items: center; gap: 8px; }
+    .btn-qty {
+      width: 28px; height: 28px; border-radius: 6px; border: none;
+      background: var(--primary); color: white; font-weight: bold; font-size: 1rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .btn-qty.minus { background: #EADDDD; color: var(--text-main); }
+    .qty-val { font-weight: 700; font-size: 0.9rem; min-width: 18px; text-align: center; }
+
+    .checkout-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #FFFFFF;
+      padding: 12px 16px; box-shadow: 0 -4px 14px rgba(110, 20, 24, 0.12);
+      display: none; justify-content: center; z-index: 20;
+    }
+    .checkout-btn {
+      width: 100%; max-width: 568px; background: var(--primary); color: white;
+      border: none; padding: 14px 18px; border-radius: 10px; font-size: 0.95rem;
+      font-weight: 700; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(35, 24, 24, 0.6);
+      display: none; align-items: flex-end; justify-content: center; z-index: 30;
+    }
+    .modal-content {
+      background: #FFFFFF; width: 100%; max-width: 600px;
+      border-radius: 18px 18px 0 0; padding: 20px 16px; max-height: 90vh; overflow-y: auto;
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); color: var(--primary);
+    }
+    .close-btn { background: none; border: none; font-size: 1.6rem; cursor: pointer; color: var(--text-muted); }
+    .summary-list { margin-bottom: 16px; font-size: 0.9rem; }
+    .summary-item { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed var(--border); }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.9rem;
+    }
+
+    .wa-submit-btn {
+      width: 100%; background: #25D366; color: #FFFFFF; border: none;
+      padding: 14px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>MIE SAKU</h1>
+    <p>Pesan Cepat Tanpa Antre &bull; Scan &amp; Order dari HP</p>
+  </header>
+
+  <div class="category-bar" id="categoryBar"></div>
+
+  <div class="container">
+    <div id="statusBox" class="status-box">Memuat menu MIE SAKU...</div>
+    <div class="menu-grid" id="menuGrid"></div>
+  </div>
+
+  <div class="checkout-bar" id="checkoutBar">
+    <button class="checkout-btn" onclick="openModal()">
+      <span id="totalItemsText">0 Item</span>
+      <span>Lanjut Pesan &bull; <span id="totalPriceText">Rp0</span></span>
+    </button>
+  </div>
+
+  <div class="modal-overlay" id="orderModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Rincian Pesanan - MIE SAKU</h3>
+        <button class="close-btn" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="summary-list" id="summaryList"></div>
+      <div class="form-group">
+        <label>Nama Pemesan *</label>
+        <input type="text" id="custName" placeholder="Contoh: Budi">
+      </div>
+      <div class="form-group">
+        <label>Nomor Meja / Bungkus / Alamat *</label>
+        <input type="text" id="custLocation" placeholder="Contoh: Meja 04 / Bungkus">
+      </div>
+      <div class="form-group">
+        <label>Metode Pembayaran</label>
+        <select id="paymentMethod">
+          <option value="Tunai (Bayar di Kasir)">Tunai (Bayar di Kasir)</option>
+          <option value="QRIS">QRIS (Scan di Kasir / Kirim Bukti)</option>
+          <option value="Transfer / Virtual Account">Transfer / Virtual Account</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Catatan Tambahan (Opsional)</label>
+        <textarea id="custNote" rows="2" placeholder="Contoh: Tanpa daun bawang"></textarea>
+      </div>
+      <button class="wa-submit-btn" onclick="sendToWhatsApp()">Kirim Pesanan ke WhatsApp</button>
+    </div>
+  </div>
+
+  <script>
+    var NOMOR_WA = "6285649254054";
+    var URL_GOOGLE_SCRIPT = "https://script.google.com/macros/s/AKfycbwUpyBx3Te0Y3xPXXf0NtnYlkOoTTJCUZEG-lsXd3-ts6wj-hp9i-CnSBVfFItfJ0iP/exec";
+
+    var MENU_CADANGAN = [
+      { id: 1, name: "Mie Saku Original Ayam", category: "Mie", price: 13000, desc: "Mie kenyal khas MIE SAKU dengan topping ayam cincang gurih dan pangsit goreng.", image: "https://unsplash.com", status: "Tersedia", hasLevel: true },
+      { id: 2, name: "Mie Saku Pedas Chili Oil", category: "Mie", price: 15000, desc: "Perpaduan mie kenyal dengan siraman chili oil spesial dan ayam berbumbu.", image: "https://unsplash.com", status: "Tersedia", hasLevel: true },
+      { id: 3, name: "Pangsit Goreng Isi Ayam (5 pcs)", category: "Topping & Camilan", price: 10000, desc: "Pangsit goreng renyah dengan isian daging ayam berbumbu.", image: "https://unsplash.com", status: "Tersedia", hasLevel: false },
+      { id: 4, name: "Es Teh Manis Jumbo", category: "Minuman", price: 5000, desc: "Seduhan teh wangi segar dengan es batu kristal ukuran gelas besar.", image: "https://unsplash.com", status: "Tersedia", hasLevel: false }
+    ];
+
+    var MENU_ITEMS = [];
+    var cart = {};
+    var selectedLevels = {};
+    var currentCategory = "Semua";
+
+    function formatDriveImage(url) {
+      if (!url) return "https://placeholder.com";
+      var strUrl = String(url).trim();
+      if (strUrl.indexOf("://google.com") !== -1) {
+        var match = strUrl.match(/\/d\/([a-zA-Z0-9_-]+)|id=([a-zA-Z0-9_-]+)/);
+        if (match) {
+          return "https://googleusercontent.com" + (match[1] || match[2]);
+        }
+      }
+      return strUrl;
+    }
+
+    function formatRupiah(num) {
+      return "Rp" + Number(num).toLocaleString("id-ID");
+    }
+
+    function tampilkanSemua() {
+      renderCategories();
+      renderMenu();
+    }
+
+    function initApp() {
+      var statusBox = document.getElementById("statusBox");
+
+      if (URL_GOOGLE_SCRIPT && URL_GOOGLE_SCRIPT.indexOf("http") === 0) {
+        fetch(URL_GOOGLE_SCRIPT)
+          .then(function(res) { return res.json(); })
+          .then(function(data) {
